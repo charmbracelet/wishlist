@@ -11,6 +11,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/log"
 	"github.com/muesli/termenv"
+	"github.com/atotto/clipboard"
 )
 
 var (
@@ -139,7 +140,13 @@ func (m *ListModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if key.Matches(msg, copyIPAddr) && !m.list.SettingFilter() {
 			if w := m.selected(); w != nil {
 				host, _, _ := net.SplitHostPort(w.endpoint.Address)
+
+				// Copy using OSC 52
 				termenv.Copy(host)
+
+				// Copy using native system clipboard
+				_ = clipboard.WriteAll(host)
+
 				return m, m.list.NewStatusMessage(fmt.Sprintf("copied %q to the clipboard", host))
 			}
 
